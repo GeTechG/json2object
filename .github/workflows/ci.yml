@@ -41,11 +41,10 @@ jobs:
           node-version: 22
       - name: Main specs and active changes validate --strict
         run: npm exec --yes --package="@fission-ai/openspec@$(cat openspec/cli.pin)" -- openspec validate --all --strict --no-interactive
-      - name: Purpose, change metadata, skill versions, archived tasks
+      - name: Purpose, change metadata, no local skills, archived tasks
         run: |
           bad=0
           fail() { echo "::error::$*"; bad=1; }
-          pin=$(cat openspec/cli.pin)
           for spec in openspec/specs/*/spec.md; do
             if grep -q '^TBD - created by archiving change' "$spec"; then
               fail "$spec: the Purpose is still the archive placeholder; write a real one"
@@ -56,10 +55,10 @@ jobs:
             [ "$change" = openspec/changes/archive ] && continue
             [ -f "$change/.openspec.yaml" ] || fail "$change: no .openspec.yaml; create a change with 'openspec new change <name>', not by hand"
           done
-          for skill in .claude/skills/openspec-*/SKILL.md .agents/skills/openspec-*/SKILL.md; do
-            [ -e "$skill" ] || continue
-            got=$(sed -n 's/^[[:space:]]*generatedBy:[[:space:]]*"\{0,1\}\([^"[:space:]]*\)"\{0,1\}[[:space:]]*$/\1/p' "$skill" | head -n 1)
-            [ "$got" = "$pin" ] || fail "$skill: generatedBy ${got:-(none)}, openspec/cli.pin pins $pin; run 'openspec update'"
+          for skill in .claude/skills/openspec .claude/skills/openspec-* .claude/skills/.openspec-target \
+                       .agents/skills/openspec .agents/skills/openspec-* .agents/skills/.openspec-target; do
+            [ -e "$skill" ] || [ -L "$skill" ] || continue
+            fail "$skill: project-local OpenSpec skill/marker committed; use machine-wide global skills and remove it"
           done
           for tasks in openspec/changes/archive/*/tasks.md; do
             [ -e "$tasks" ] || continue

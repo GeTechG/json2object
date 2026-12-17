@@ -9,8 +9,8 @@ Keep the OpenSpec tree valid at one pinned OpenSpec version: CI runs that versio
 `openspec/cli.pin` SHALL hold exactly one OpenSpec version, and the CI `openspec` job SHALL run OpenSpec at that version.
 
 #### Scenario: CI uses the pin
-- **WHEN** `openspec/cli.pin` contains `1.16.0`
-- **THEN** the `openspec` job runs `@fission-ai/openspec@1.16.0`
+- **WHEN** `openspec/cli.pin` contains `2.4.1`
+- **THEN** the `openspec` job runs `@fission-ai/openspec@2.4.1`
 
 ### Requirement: CI fails on any strict validation issue
 The `openspec` CI job SHALL fail when `openspec validate --all --strict` reports an error or a warning.
@@ -41,12 +41,12 @@ The `openspec` CI job SHALL fail when a change directory under `openspec/changes
 - **WHEN** a change under `openspec/changes/archive/` has no `.openspec.yaml`
 - **THEN** this check does not fail on it
 
-### Requirement: Committed skills match the pin
-The `openspec` CI job SHALL fail when a committed OpenSpec skill (`.claude/skills/openspec-*/SKILL.md` or `.agents/skills/openspec-*/SKILL.md`) has no `generatedBy` or a `generatedBy` other than the version in `openspec/cli.pin`.
+### Requirement: OpenSpec skills are not committed
+The `openspec` CI job SHALL fail when `.claude/skills/` or `.agents/skills/` contains any `openspec`, `openspec-*`, or `.openspec-target` entry.
 
-#### Scenario: Pin bumped without regenerating
-- **WHEN** `openspec/cli.pin` says `1.17.0` and a skill says `generatedBy: "1.16.0"`
-- **THEN** the `openspec` job fails and names the skill
+#### Scenario: Project-local skill committed
+- **WHEN** `.claude/skills/` or `.agents/skills/` contains `openspec`, `openspec-*`, or `.openspec-target`
+- **THEN** the `openspec` job fails and names each committed entry
 
 ### Requirement: Archived changes leave only human tasks open
 The `openspec` CI job SHALL fail when a `tasks.md` of an archived change holds an unchecked task that is not marked `[human]` right after its number.
